@@ -16,21 +16,29 @@ The currently deployed proxy listens on TCP port 1234 without opening the USB do
 
 Branch: `feature/adsb-control`
 
-The updated C proxy now requires an explicit ownership lease from a local ADS-B manager over a Unix-domain socket before it launches `rtl_tcp`. The lease remains open for the entire SDR++ session and is released on disconnect. If the manager is unavailable or does not grant ownership, the proxy rejects the client and does not touch the dongle.
+Implemented on this branch:
+
+- ADS-B/SDR ownership state machine in `src/adsb_manager.py`.
+- Persistent Unix-domain lease protocol between manager and proxy.
+- Authenticated local HTTP API for status and explicit ADS-B start/stop.
+- Decoder process lifecycle tracking and unexpected-exit handling.
+- Example root-owned manager configuration.
+- Lease lifecycle unit tests.
 
 See:
 
 - [ADS-B architecture](docs/ADSB-ARCHITECTURE.md)
 - [Proxy/manager lease protocol](docs/PROXY-MANAGER-PROTOCOL.md)
+- [ADS-B manager setup and API](docs/ADSB-MANAGER.md)
 
-**This branch is not ready to deploy yet.** The Python manager, web API, and ARMv7 ADS-B decoder have not been implemented or validated. Do not build or install this branch's proxy on the X96 until the manager is available; doing so would cause new RTL-TCP connections to be rejected because the required control socket does not yet exist.
+**This branch is not ready to deploy yet.** The ADS-B decoder command is intentionally unconfigured. An ARMv7-compatible `readsb` build, Python tests, Termux C compilation, end-to-end lease tests, and a device rollback plan are still required. Do not install the updated proxy by itself: it requires the manager socket and will reject RTL-TCP clients when the manager is unavailable.
 
 ## Device facts confirmed
 
 - Android 9, Linux 4.9.113, ARMv7, root access.
 - Nooelec NESDR SMArt v5, USB ID `0bda:2838`, serial `74756487`.
 - Termux Python 3.14 and existing RTL-SDR binaries/libraries.
-- Existing service listens on TCP 1234; internal `rtl_tcp` backend uses loopback port 1235.
+- Existing service listens on TCP 1234; internal `rtl_tcp` backend uses loopback TCP 1235.
 - Termux:Boot invokes `scripts/server.sh start`.
 
 ## Safety requirements
@@ -40,4 +48,4 @@ See:
 3. ADS-B starts only on an explicit web action.
 4. When SDR++ disconnects, the manager returns to idle and must not restart ADS-B automatically.
 5. In idle state, no decoder or `rtl_tcp` process may own the dongle.
-6. Keep the deployed device files and boot script unchanged until the manager and proxy are tested together and a rollback is prepared.
+6. Keep the deployed device files and boot script unchanged until the manager and proxy are tested together and a backup and rollback are prepared.
