@@ -1,0 +1,11 @@
+{
+  "api_token": "REPLACE_WITH_A_RANDOM_SECRET_AT_LEAST_24_CHARACTERS",
+  "http_host": "127.0.0.1",
+  "http_port": 8765,
+  "decoder_command": [],
+  "decoder_env": {
+    "LD_LIBRARY_PATH": "/data/data/com.termux/files/home/rtl-sdr/build/src:/data/data/com.termux/files/usr/lib"
+  },
+  "decoder_log": "/data/local/tmp/x96-rtl-sdr/adsb.log",
+  "decoder_pid": "/data/local/tmp/x96-rtl-sdr/adsb.pid"
+}
