@@ -30,8 +30,9 @@ See:
 - [ADS-B architecture](docs/ADSB-ARCHITECTURE.md)
 - [Proxy/manager lease protocol](docs/PROXY-MANAGER-PROTOCOL.md)
 - [ADS-B manager setup and API](docs/ADSB-MANAGER.md)
+- [readsb Termux/ARMv7 build and validation plan](docs/READSB-TERMUX-ARMV7.md)
 
-**This branch is not ready to deploy yet.** The ADS-B decoder command is intentionally unconfigured. An ARMv7-compatible `readsb` build, Python tests, Termux C compilation, end-to-end lease tests, and a device rollback plan are still required. Do not install the updated proxy by itself: it requires the manager socket and will reject RTL-TCP clients when the manager is unavailable.
+**This branch is not ready to deploy yet.** The ADS-B decoder command is intentionally unconfigured. An Android/Termux ARMv7 `readsb` build and receiver test, Python tests, Termux C compilation, end-to-end lease tests, and a device rollback plan are still required. The readsb build approach and validation criteria are documented, but have not yet been run on the device. Do not install the updated proxy by itself: it requires the manager socket and will reject RTL-TCP clients when the manager is unavailable.
 
 ## Device facts confirmed
 
