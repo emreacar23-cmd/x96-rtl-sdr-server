@@ -36,16 +36,16 @@ class ManagerLeaseTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_proxy_lease_blocks_adsb_and_returns_to_idle(self):
         reader, writer = await self._connect_proxy()
-        writer.write(b"SDRPP_CONNECT\\n")
+        writer.write(b"SDRPP_CONNECT\n")
         await writer.drain()
-        self.assertEqual(await reader.readline(), b"OK\\n")
+        self.assertEqual(await reader.readline(), b"OK\n")
         self.assertEqual(self.manager.status()["mode"], "SDRPP")
 
         code, payload = await self.manager.start_adsb()
         self.assertEqual(code, 409)
         self.assertIn("SDR++", payload["error"])
 
-        writer.write(b"SDRPP_DISCONNECT\\n")
+        writer.write(b"SDRPP_DISCONNECT\n")
         await writer.drain()
         writer.close()
         await writer.wait_closed()
@@ -64,9 +64,9 @@ class ManagerLeaseTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_eof_releases_proxy_lease(self):
         reader, writer = await self._connect_proxy()
-        writer.write(b"SDRPP_CONNECT\\n")
+        writer.write(b"SDRPP_CONNECT\n")
         await writer.drain()
-        self.assertEqual(await reader.readline(), b"OK\\n")
+        self.assertEqual(await reader.readline(), b"OK\n")
         writer.close()
         await writer.wait_closed()
         for _ in range(20):
