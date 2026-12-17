@@ -18,7 +18,6 @@ PROXY_LOG="$STATE_DIR/proxy.log"
 MANAGER_LOG="$STATE_DIR/manager.log"
 PORT="1234"
 BACKEND_PORT="1235"
-HTTP_URL="http://127.0.0.1:8765/health"
 
 mkdir -p "$STATE_DIR" || exit 1
 
@@ -84,15 +83,16 @@ start_manager() {
 
 start_proxy() {
   if is_running "$PROXY_PID_FILE"; then
-    echo "Proxy already running (PID $(cat "$PROXY_PID_FILE"))."
-    return 0
+    echo "ERROR: proxy PID $(cat "$PROXY_PID_FILE") is already running."
+    echo "Stop the existing proxy before starting the coordinated manager/proxy pair."
+    return 1
   fi
   rm -f "$PROXY_PID_FILE"
   if [ ! -x "$RTL_TCP" ] || [ ! -x "$PROXY" ]; then
     echo "ERROR: rtl_tcp or sdr_proxy binary not found."
     return 1
   fi
-  export LD_LIBRARY_PATH="$LIB_DIR:$PREFIX/lib:$LD_LIBRARY_PATH"
+  export LD_LIBRARY_PATH="$LIB_DIR:$PREFIX/lib:${LD_LIBRARY_PATH:-}"
   nohup "$PROXY" "$RTL_TCP" "$PORT" "$BACKEND_PORT" "$STATE_DIR/control.sock" >> "$PROXY_LOG" 2>&1 </dev/null &
   PID=$!
   echo "$PID" > "$PROXY_PID_FILE"
