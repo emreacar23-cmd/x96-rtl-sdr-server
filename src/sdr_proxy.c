@@ -277,6 +277,8 @@ int main(int argc, char **argv) {
         if (child == 0) {
             char portbuf[16];
             close(server);
+            close(client);
+            close(manager_fd);
             snprintf(portbuf, sizeof(portbuf), "%d", backend_port);
             execl(rtl_tcp, rtl_tcp, "-a", "127.0.0.1", "-p", portbuf, (char *)NULL);
             perror("exec rtl_tcp");
