@@ -100,6 +100,7 @@ class Manager:
                 self.mode = "ADSB"
                 self.started_at = time.time()
                 self.last_error = None
+                asyncio.create_task(self._watch_decoder(self.decoder))
                 return 200, self.status()
             except Exception as exc:
                 self.last_error = f"Could not start ADS-B decoder: {exc}"
@@ -107,6 +108,17 @@ class Manager:
                 self.decoder = None
                 self.mode = "IDLE"
                 return 500, {"error": self.last_error}
+
+    async def _watch_decoder(self, proc: asyncio.subprocess.Process) -> None:
+        code = await proc.wait()
+        async with self.lock:
+            if self.decoder is proc and self.mode == "ADSB":
+                self.decoder = None
+                self._close_decoder_log()
+                self._clear_decoder_files()
+                self.mode = "IDLE"
+                self.started_at = None
+                self.last_error = f"ADS-B decoder exited unexpectedly (code {code})"
 
     async def stop_adsb_locked(self) -> None:
         proc = self.decoder
