@@ -18,10 +18,12 @@ class ManagerLeaseTests(unittest.IsolatedAsyncioTestCase):
             "decoder_log": str(root / "adsb.log"),
             "decoder_pid": str(root / "adsb.pid"),
         })
-        self.socket_path = root / "control.sock"
-        self.server = await asyncio.start_unix_server(
-            self.manager.handle_proxy, path=str(self.socket_path)
+        # TCP loopback keeps the lease protocol tests portable on Windows.
+        # The production manager still uses a Unix-domain socket on Android.
+        self.server = await asyncio.start_server(
+            self.manager.handle_proxy, "127.0.0.1", 0
         )
+        self.port = self.server.sockets[0].getsockname()[1]
 
     async def asyncTearDown(self):
         self.server.close()
@@ -29,18 +31,21 @@ class ManagerLeaseTests(unittest.IsolatedAsyncioTestCase):
         await self.manager.shutdown()
         self.tmp.cleanup()
 
+    async def _connect_proxy(self):
+        return await asyncio.open_connection("127.0.0.1", self.port)
+
     async def test_proxy_lease_blocks_adsb_and_returns_to_idle(self):
-        reader, writer = await asyncio.open_unix_connection(str(self.socket_path))
-        writer.write(b"SDRPP_CONNECT\n")
+        reader, writer = await self._connect_proxy()
+        writer.write(b"SDRPP_CONNECT\\n")
         await writer.drain()
-        self.assertEqual(await reader.readline(), b"OK\n")
+        self.assertEqual(await reader.readline(), b"OK\\n")
         self.assertEqual(self.manager.status()["mode"], "SDRPP")
 
         code, payload = await self.manager.start_adsb()
         self.assertEqual(code, 409)
         self.assertIn("SDR++", payload["error"])
 
-        writer.write(b"SDRPP_DISCONNECT\n")
+        writer.write(b"SDRPP_DISCONNECT\\n")
         await writer.drain()
         writer.close()
         await writer.wait_closed()
@@ -58,10 +63,10 @@ class ManagerLeaseTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.manager.status()["mode"], "IDLE")
 
     async def test_eof_releases_proxy_lease(self):
-        reader, writer = await asyncio.open_unix_connection(str(self.socket_path))
-        writer.write(b"SDRPP_CONNECT\n")
+        reader, writer = await self._connect_proxy()
+        writer.write(b"SDRPP_CONNECT\\n")
         await writer.drain()
-        self.assertEqual(await reader.readline(), b"OK\n")
+        self.assertEqual(await reader.readline(), b"OK\\n")
         writer.close()
         await writer.wait_closed()
         for _ in range(20):
