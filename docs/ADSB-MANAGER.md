@@ -41,9 +41,7 @@ present in Termux:
 su -c 'export PYTHONPATH=/data/data/com.termux/files/usr/lib/python3.14/site-packages; /data/data/com.termux/files/usr/bin/python /data/data/com.termux/files/home/x96-rtl-sdr-server/src/adsb_manager.py'
 ```
 
-Do not start the updated proxy until the manager is running and the updated
-proxy has been built and validated. The updated proxy intentionally rejects
-connections if the manager socket is unavailable.
+Do not run the updated service script on the production device yet. The updated proxy intentionally rejects connections if the manager socket is unavailable. First complete host-side review, compile the proxy with Termux clang, and prepare a device backup and rollback.
 
 ## HTTP API
 
@@ -71,7 +69,8 @@ has not been deployed to the device. The current production proxy and
 Termux:Boot script must remain untouched until:
 
 1. Python syntax and unit tests pass.
-2. Proxy C code compiles with Termux clang.
-3. The manager and proxy pass lease lifecycle tests.
-4. A compatible ADS-B decoder is built and tested.
-5. A backup and rollback procedure are prepared.
+2. The updated `scripts/server.sh` is reviewed and its shell syntax is checked on-device in a non-disruptive way.
+3. Proxy C code compiles with Termux clang.
+4. The manager and proxy pass lease lifecycle tests.
+5. A compatible ADS-B decoder is built and tested with the actual receiver.
+6. A backup and rollback procedure are prepared.
