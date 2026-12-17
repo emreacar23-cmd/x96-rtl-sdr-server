@@ -307,10 +307,21 @@ async def run() -> None:
     config = load_config()
     manager = Manager(config)
 
-    try:
-        SOCKET_PATH.unlink()
-    except FileNotFoundError:
-        pass
+    # Do not unlink a live manager's socket if a second instance is started.
+    if SOCKET_PATH.exists():
+        probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        probe.settimeout(1.0)
+        try:
+            probe.connect(str(SOCKET_PATH))
+        except (ConnectionRefusedError, FileNotFoundError):
+            SOCKET_PATH.unlink(missing_ok=True)
+        except OSError as exc:
+            raise RuntimeError(f"Cannot safely replace existing control socket: {exc}") from exc
+        else:
+            raise RuntimeError(f"Another manager is already listening on {SOCKET_PATH}")
+        finally:
+            probe.close()
+
     unix_server = await asyncio.start_unix_server(manager.handle_proxy, path=str(SOCKET_PATH))
     os.chmod(SOCKET_PATH, 0o660)
 
